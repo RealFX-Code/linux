@@ -1,0 +1,101 @@
+/dts-v1/;
+
+/ {
+	model = "Apple iPhone 3GS (n88ap)";
+	compatible = "apple,n88ap", "apple,s5l8920x";
+	#address-cells = <1>;
+	#size-cells = <1>;
+	interrupt-parent = <&vic0>;
+
+	chosen {
+		bootargs = "earlycon=s5l8920xfb,mmio32,0x4fe3a000 console=tty0 fbcon=font:MINI4x6 ignore_loglevel lpj=3000000";
+		linux,initrd-start = <0x42000000>;
+		linux,initrd-end   = <0x424e78fa>; // Ramdisk is 0xe78fa big
+	};
+
+	aliases {
+		display0 = &framebuffer0;
+	};
+
+	memory@40000000 {
+		device_type = "memory";
+		reg = <0x40000000 0x10000000>; /* 256 MB */
+	};
+
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		fb_reserved: framebuffer@4fe3a000 {
+			reg = <0x4fe3a000 0x96000>;
+			no-map;
+		};
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a8";
+			reg = <0>;
+			clock-frequency = <600000000>;
+		};
+	};
+
+	clocks {
+		clk_24m: clock-24m {
+			compatible = "fixed-clock";
+			#clock-cells = <0>;
+			clock-frequency = <24000000>;
+		};
+	};
+
+	soc {
+		compatible = "simple-bus";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		framebuffer0: framebuffer@4fe3a000 {
+			compatible = "simple-framebuffer";
+			reg = <0x4fe3a000 0x96000>;
+			width = <320>;
+			height = <480>;
+			stride = <1280>;
+			format = "x8r8g8b8";
+		};
+
+		/* VICs at 0xBF200000, 0xBF210000, 0xBF220000 (stride 0x10000 across 0x30000) */
+		vic0: interrupt-controller@bf200000 {
+			compatible = "arm,pl192-vic";
+			reg = <0xbf200000 0x1000>;
+			interrupt-controller;
+			#interrupt-cells = <1>;
+		};
+
+		vic1: interrupt-controller@bf210000 {
+			compatible = "arm,pl192-vic";
+			reg = <0xbf210000 0x1000>;
+			interrupt-controller;
+			#interrupt-cells = <1>;
+		};
+
+		vic2: interrupt-controller@bf220000 {
+			compatible = "arm,pl192-vic";
+			reg = <0xbf220000 0x1000>;
+			interrupt-controller;
+			#interrupt-cells = <1>;
+		};
+
+		/* PMGR / System Timer at 0xBF100000 (VIC0 IRQ 5) */
+		timer@bf100000 {
+			compatible = "apple,s5l8920x-timer";
+			reg = <0xbf100000 0x2000>;
+			interrupt-parent = <&vic0>;
+			interrupts = <5>;
+		};
+	};
+};

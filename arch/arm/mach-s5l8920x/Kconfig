@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0
+#
+# Copyright (c) 2026 Leah <leah@realfx.rocks>
+
+config ARCH_S5L8920X
+	bool "Apple s5l8920x"
+	depends on ARCH_MULTI_V7
+	select CONFIG_VFP
+	select CONFIG_VFPv3
+	select CONFIG_NEON
+	select CONFIG_ARM_VIC
+	help
+	  Apple s5l8920x based systems
